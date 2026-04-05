@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prajanya-AI | Pest & Disease Detection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green-dark: #1a4a1f;
+      --green-mid: #2d7a35;
+      --green-light: #4caf50;
+      --green-pale: #e8f5e9;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --orange: #ea580c;
+      --orange-light: #fff7ed;
+      --cream: #fdfaf4;
+      --brown: #5c3d11;
+      --text: #1c1c1c;
+      --text-muted: #6b7280;
+      --border: #d1fae5;
+      --shadow: 0 4px 24px rgba(26,74,31,0.10);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--green-dark);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #fff;
+      text-decoration: none;
+    }
+    .nav-brand .leaf { font-size: 1.8rem; }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a {
+      color: rgba(255,255,255,0.80);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: #fff; }
+    .nav-links a.active {
+      border-bottom: 2px solid var(--green-light);
+      padding-bottom: 2px;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      color: #fff;
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      padding: 0.3rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      font-family: 'Baloo 2', cursive;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .hero p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.85);
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .lang-pills {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .lang-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.20);
+      color: rgba(255,255,255,0.90);
+      border-radius: 100px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    /* MAIN */
+    main { max-width: 860px; margin: 2.5rem auto; padding: 0 1.25rem; }
+
+    /* UPLOAD CARD */
+    .upload-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .upload-card-header {
+      background: var(--green-pale);
+      padding: 1.25rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .upload-card-header h2 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .step-badge {
+      background: var(--green-mid);
+      color: #fff;
+      border-radius: 50%;
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700;
+    }
+
+    /* DROP ZONE */
+    .drop-zone {
+      margin: 1.75rem;
+      border: 2.5px dashed #a7d9ab;
+      border-radius: 16px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      background: #f8fcf8;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--green-mid);
+      background: var(--green-pale);
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .drop-icon { font-size: 3rem; margin-bottom: 0.75rem; display: block; }
+    .drop-zone h3 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.05rem;
+      color: var(--green-dark);
+      margin-bottom: 0.4rem;
+    }
+    .drop-zone p { font-size: 0.85rem; color: var(--text-muted); }
+    .drop-zone .browse { color: var(--green-mid); font-weight: 600; text-decoration: underline; }
+
+    /* PREVIEW */
+    #preview-area {
+      display: none;
+      margin: 0 1.75rem 1.75rem;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: #f0faf0;
+      padding: 1rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+    }
+    #preview-area.show { display: flex; }
+    #preview-img {
+      width: 90px; height: 90px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+    }
+    .preview-info { flex: 1; }
+    .preview-info .file-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--green-dark);
+      margin-bottom: 0.2rem;
+      word-break: break-all;
+    }
+    .preview-info .file-size { font-size: 0.8rem; color: var(--text-muted); }
+    .remove-btn {
+      background: none; border: none;
+      color: var(--red); font-size: 1.2rem;
+      cursor: pointer; padding: 0.4rem;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+    .remove-btn:hover { background: var(--red-light); }
+
+    /* SUBMIT BUTTON */
+    .submit-row { padding: 0 1.75rem 1.75rem; }
+    .btn-analyze {
+      width: 100%;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      box-shadow: 0 4px 16px rgba(45,122,53,0.30);
+    }
+    .btn-analyze:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(45,122,53,0.35);
+    }
+    .btn-analyze:disabled {
+      opacity: 0.6; cursor: not-allowed; transform: none;
+    }
+
+    /* LOADING */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 2.5rem;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    #loading.show { display: block; }
+    .spinner {
+      width: 52px; height: 52px;
+      border: 4px solid var(--green-pale);
+      border-top-color: var(--green-mid);
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading h3 {
+      font-family: 'Baloo 2', cursive;
+      color: var(--green-dark);
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+    #loading p { color: var(--text-muted); font-size: 0.9rem; }
+
+    /* RESULT CARD */
+    #result { display: none; }
+    #result.show { display: block; }
+
+    .result-card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .result-header {
+      padding: 1.5rem 1.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .result-icon {
+      font-size: 2.5rem;
+      flex-shrink: 0;
+    }
+    .result-title { flex: 1; }
+    .result-title h2 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      margin-bottom: 0.3rem;
+    }
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 100px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .severity-none    { background: #dcfce7; color: #166534; }
+    .severity-low     { background: #fef9c3; color: #854d0e; }
+    .severity-medium  { background: #ffedd5; color: #9a3412; }
+    .severity-high    { background: #fee2e2; color: #991b1b; }
+    .severity-critical{ background: #fce7f3; color: #9d174d; }
+
+    .confidence-bar-wrap { margin-top: 0.75rem; }
+    .confidence-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+    .confidence-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 100px;
+      overflow: hidden;
+    }
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+      border-radius: 100px;
+      transition: width 1s ease;
+    }
+
+    /* INFO GRID */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: #f0f0f0;
+    }
+    @media (max-width: 580px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-block {
+      background: #fff;
+      padding: 1.25rem 1.5rem;
+    }
+    .info-block-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .info-block p { font-size: 0.88rem; line-height: 1.65; color: var(--text); }
+
+    /* URGENCY BANNER */
+    .urgency-banner {
+      margin: 1.25rem 1.5rem;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+    .urgency-critical { background: #fff1f2; border: 1px solid #fecdd3; color: #881337; }
+    .urgency-high     { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; }
+    .urgency-medium   { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+    .urgency-low, .urgency-none { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+
+    /* TOP 3 */
+    .top3-section { padding: 1.25rem 1.5rem; border-top: 1px solid #f0f0f0; }
+    .top3-section h4 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 0.95rem;
+      color: var(--green-dark);
+      margin-bottom: 0.75rem;
+    }
+    .top3-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .top3-rank {
+      width: 22px; height: 22px;
+      background: var(--green-pale);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; color: var(--green-dark);
+      flex-shrink: 0;
+    }
+    .top3-name { font-size: 0.82rem; flex: 1; color: var(--text); }
+    .top3-pct { font-size: 0.82rem; font-weight: 600; color: var(--green-mid); }
+    .top3-bar {
+      width: 100%; height: 5px;
+      background: #e5e7eb; border-radius: 100px; overflow: hidden;
+      margin-top: 0.2rem;
+    }
+    .top3-bar-fill {
+      height: 100%;
+      background: var(--green-light);
+      border-radius: 100px;
+    }
+
+    /* DISCLAIMER */
+    .disclaimer {
+      background: var(--amber-light);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-size: 0.82rem;
+      color: #78350f;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+    }
+
+    /* ERROR */
+    #error {
+      display: none;
+      background: var(--red-light);
+      border: 1.5px solid #fca5a5;
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      color: var(--red);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    #error.show { display: flex; }
+
+    /* TIPS */
+    .tips-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .tips-card h3 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1rem;
+      color: var(--green-dark);
+      margin-bottom: 0.75rem;
+    }
+    .tips-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    @media (max-width: 500px) { .tips-list { grid-template-columns: 1fr; } }
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .tip-item .tip-icon { font-size: 0.95rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      border-top: 1px solid #e5e7eb;
+    }
+    footer a { color: var(--green-mid); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <span class="leaf">🌾</span> Prajanya-AI
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="#" class="active">Pest Detection</a>
+    <a href="market.html">Market Prices</a>
+    <a href="chat.html">Chat</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🔬 AI-Powered Detection</div>
+  <h1>Crop Pest & Disease Detection</h1>
+  <p>Upload a photo of your affected crop leaf. Our AI will identify the disease and give you a step-by-step treatment plan.</p>
+  <div class="lang-pills">
+    <span class="lang-pill">🇮🇳 Hindi</span>
+    <span class="lang-pill">🟠 Gujarati</span>
+    <span class="lang-pill">🟣 Marathi</span>
+    <span class="lang-pill">🔵 English</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- UPLOAD CARD -->
+  <div class="upload-card">
+    <div class="upload-card-header">
+      <div class="step-badge">1</div>
+      <h2>Upload a Crop Leaf Image</h2>
+    </div>
+
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+      <span class="drop-icon">📸</span>
+      <h3>Drag & drop your photo here</h3>
+      <p>or <span class="browse">browse to choose</span> a file</p>
+      <p style="margin-top:0.5rem; font-size:0.78rem;">Supported: JPG, PNG, WEBP • Max 10MB</p>
+    </div>
+
+    <div id="preview-area">
+      <img id="preview-img" src="" alt="Preview" />
+      <div class="preview-info">
+        <div class="file-name" id="file-name">—</div>
+        <div class="file-size" id="file-size">—</div>
+      </div>
+      <button class="remove-btn" id="remove-btn" title="Remove image">✕</button>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn-analyze" id="analyzeBtn" disabled>
+        🔍 Analyze My Crop
+      </button>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div id="error">
+    <span>⚠️</span>
+    <span id="error-msg">Something went wrong. Please try again.</span>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading">
+    <div class="spinner"></div>
+    <h3>Analyzing your crop...</h3>
+    <p>Our AI is examining the leaf for signs of disease or pest damage.</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-card">
+      <!-- Header -->
+      <div class="result-header">
+        <div class="result-icon" id="r-icon">🌿</div>
+        <div class="result-title">
+          <h2 id="r-name">—</h2>
+          <span class="severity-badge" id="r-severity-badge">—</span>
+          <div class="confidence-bar-wrap">
+            <div class="confidence-label">
+              <span>AI Confidence</span>
+              <span id="r-conf-label">—</span>
+            </div>
+            <div class="confidence-bar">
+              <div class="confidence-fill" id="r-conf-bar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Urgency Banner -->
+      <div class="urgency-banner" id="r-urgency">
+        <span>⏰</span>
+        <span id="r-urgency-text">—</span>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="info-grid">
+        <div class="info-block">
+          <div class="info-block-label">💊 Chemical Treatment</div>
+          <p id="r-solution">—</p>
+        </div>
+        <div class="info-block">
+          <div class="info-block-label">🌿 Organic Alternative</div>
+          <p id="r-organic">—</p>
+        </div>
+        <div class="info-block" style="grid-column: 1 / -1;">
+          <div class="info-block-label">🛡️ Prevention Tips</div>
+          <p id="r-prevention">—</p>
+        </div>
+      </div>
+
+      <!-- Top 3 -->
+      <div class="top3-section">
+        <h4>Top Predictions</h4>
+        <div id="r-top3"></div>
+      </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer">
+      <span>⚠️</span>
+      <span id="r-disclaimer">This is an AI-powered estimate. Always verify with a local agricultural officer before applying treatments.</span>
+    </div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-card">
+    <h3>📷 Tips for Best Results</h3>
+    <div class="tips-list">
+      <div class="tip-item"><span class="tip-icon">☀️</span> Take the photo in good natural light</div>
+      <div class="tip-item"><span class="tip-icon">🔎</span> Focus on the affected leaf area clearly</div>
+      <div class="tip-item"><span class="tip-icon">🍃</span> Use a single leaf per photo if possible</div>
+      <div class="tip-item"><span class="tip-icon">📐</span> Keep the leaf flat and fill the frame</div>
+      <div class="tip-item"><span class="tip-icon">🚫</span> Avoid blurry or dark photos</div>
+      <div class="tip-item"><span class="tip-icon">🌱</span> Works best with the top/underside of leaves</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>Prajanya-AI &copy; 2025 — Empowering Indian Farmers with AI | 
+  <a href="https://github.com/alokchancyz/Prajanya-AI" target="_blank">GitHub</a> | 
+  Deployed on <a href="https://kisaansarthi-ai.vercel.app" target="_blank">Vercel</a></p>
+</footer>
+
+<script>
+  // ── CONFIG ────────────────────────────────────────────────────
+  // Change this to your actual backend URL when deployed on Render
+  const API_URL = 'http://localhost:5000/detect-pest';
+
+  // ── ELEMENTS ──────────────────────────────────────────────────
+  const fileInput   = document.getElementById('fileInput');
+  const dropZone    = document.getElementById('dropZone');
+  const previewArea = document.getElementById('preview-area');
+  const previewImg  = document.getElementById('preview-img');
+  const fileName    = document.getElementById('file-name');
+  const fileSize    = document.getElementById('file-size');
+  const removeBtn   = document.getElementById('remove-btn');
+  const analyzeBtn  = document.getElementById('analyzeBtn');
+  const loading     = document.getElementById('loading');
+  const result      = document.getElementById('result');
+  const error       = document.getElementById('error');
+  const errorMsg    = document.getElementById('error-msg');
+
+  let selectedFile = null;
+
+  // ── DRAG & DROP ───────────────────────────────────────────────
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleFile(file);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  removeBtn.addEventListener('click', () => {
+    selectedFile = null;
+    fileInput.value = '';
+    previewArea.classList.remove('show');
+    analyzeBtn.disabled = true;
+    hideResult();
+  });
+
+  function handleFile(file) {
+    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      showError('Please upload a JPG, PNG, or WEBP image file.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showError('File is too large. Please upload an image under 10MB.');
+      return;
+    }
+    selectedFile = file;
+    const reader = new FileReader();
+    reader.onload = e => {
+      previewImg.src = e.target.result;
+      fileName.textContent = file.name;
+      fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+      previewArea.classList.add('show');
+      analyzeBtn.disabled = false;
+    };
+    reader.readAsDataURL(file);
+    hideResult();
+    error.classList.remove('show');
+  }
+
+  // ── ANALYZE ───────────────────────────────────────────────────
+  analyzeBtn.addEventListener('click', async () => {
+    if (!selectedFile) return;
+
+    analyzeBtn.disabled = true;
+    loading.classList.add('show');
+    result.classList.remove('show');
+    error.classList.remove('show');
+
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+
+    try {
+      const response = await fetch(API_URL, { method: 'POST', body: formData });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error || `Server error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      renderResult(data);
+    } catch (err) {
+      // ── DEMO MODE (no backend running) ──────────────────────────
+      if (err.message.includes('fetch') || err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+        renderResult(getDemoResult());
+      } else {
+        showError(err.message);
+      }
+    } finally {
+      loading.classList.remove('show');
+      analyzeBtn.disabled = false;
+    }
+  });
+
+  // ── RENDER ────────────────────────────────────────────────────
+  function renderResult(data) {
+    const isHealthy = data.is_healthy;
+
+    document.getElementById('r-icon').textContent = isHealthy ? '✅' : getSeverityIcon(data.severity);
+    document.getElementById('r-name').textContent = data.pest_name;
+    document.getElementById('r-solution').textContent = data.solution;
+    document.getElementById('r-organic').textContent = data.organic_solution;
+    document.getElementById('r-prevention').textContent = data.prevention;
+    document.getElementById('r-disclaimer').textContent = data.disclaimer;
+
+    // Confidence
+    const conf = data.confidence;
+    document.getElementById('r-conf-label').textContent = conf.toFixed(1) + '%';
+    setTimeout(() => {
+      document.getElementById('r-conf-bar').style.width = conf + '%';
+    }, 100);
+
+    // Severity badge
+    const badge = document.getElementById('r-severity-badge');
+    badge.textContent = '● ' + (data.severity === 'none' ? 'Healthy' : data.severity.charAt(0).toUpperCase() + data.severity.slice(1) + ' Severity');
+    badge.className = 'severity-badge severity-' + data.severity;
+
+    // Urgency
+    const urgencyEl = document.getElementById('r-urgency');
+    urgencyEl.className = 'urgency-banner urgency-' + data.severity;
+    document.getElementById('r-urgency-text').textContent = data.urgency;
+
+    // Top 3
+    const top3Container = document.getElementById('r-top3');
+    top3Container.innerHTML = (data.top_predictions || []).map((p, i) => `
+      <div class="top3-item">
+        <div class="top3-rank">${i + 1}</div>
+        <div style="flex:1">
+          <div style="display:flex; justify-content:space-between">
+            <span class="top3-name">${p.disease}</span>
+            <span class="top3-pct">${p.confidence.toFixed(1)}%</span>
+          </div>
+          <div class="top3-bar"><div class="top3-bar-fill" style="width:${p.confidence}%"></div></div>
+        </div>
+      </div>
+    `).join('');
+
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function getSeverityIcon(severity) {
+    return { none: '✅', low: '💛', medium: '🟠', high: '🔴', critical: '🚨' }[severity] || '⚠️';
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    error.classList.add('show');
+    loading.classList.remove('show');
+    analyzeBtn.disabled = false;
+  }
+
+  function hideResult() {
+    result.classList.remove('show');
+    document.getElementById('r-conf-bar').style.width = '0%';
+  }
+
+  // ── DEMO DATA (shown when backend is offline) ─────────────────
+  function getDemoResult() {
+    return {
+      pest_name: "Tomato - Late blight",
+      is_healthy: false,
+      confidence: 91.4,
+      severity: "critical",
+      urgency: "URGENT: This can destroy entire tomato fields within 1 week under cool, wet conditions.",
+      solution: "Apply mancozeb or chlorothalonil fungicide immediately. Destroy all infected plant material by burning — do not compost. Consider early harvest if infection is widespread.",
+      organic_solution: "Apply copper-based Bordeaux mixture preventively and after rain events. Destroy infected plants.",
+      prevention: "Plant resistant varieties. Avoid planting near potatoes. Monitor blight forecasts.",
+      top_predictions: [
+        { disease: "Tomato - Late blight", confidence: 91.4 },
+        { disease: "Tomato - Early blight", confidence: 5.2 },
+        { disease: "Potato - Late blight", confidence: 2.1 }
+      ],
+      disclaimer: "⚠️ Demo mode — backend not connected. This is an AI-powered estimate. Always verify with a local agricultural officer before applying treatments."
+    };
+  }
+</script>
+</body>
+</html>
